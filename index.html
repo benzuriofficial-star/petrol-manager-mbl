@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PetroManager Pro - Mobile Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1f2937;
+            --light: #f3f4f6;
+            --white: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        html, body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #f0f2f5;
+            color: var(--dark);
+            height: 100%;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Mobile-First Layout */
+        .container {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Mobile Header */
+        .mobile-header {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary) 0%, #0f172a 100%);
+            color: white;
+            z-index: 2000;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 15px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .mobile-header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mobile-header span {
+            color: var(--accent);
+        }
+
+        .menu-toggle {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary) 0%, #0f172a 100%);
+            color: var(--white);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            z-index: 3000;
+            left: 0;
+            top: 0;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2500;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: rgba(0,0,0,0.2);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-header span {
+            color: var(--accent);
+        }
+
+        .close-sidebar {
+            display: none;
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 35px;
+            height: 35px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .nav-menu {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid transparent;
+            font-size: 15px;
+            touch-action: manipulation;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255,255,255,0.1);
+            border-left-color: var(--accent);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px;
+            transition: margin-left 0.3s;
+            min-height: 100vh;
+        }
+
+        .desktop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: var(--white);
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .header h2 {
+            color: var(--primary);
+            font-size: 28px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .date-time {
+            text-align: right;
+            color: #666;
+        }
+
+        /* Dashboard Cards - Mobile Responsive */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s;
+            touch-action: manipulation;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+        }
+
+        .stat-card.sales::before { background: var(--success); }
+        .stat-card.expenses::before { background: var(--danger); }
+        .stat-card.profit::before { background: var(--secondary); }
+        .stat-card.stock::before { background: var(--warning); }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .stat-title {
+            color: #6b7280;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .sales .stat-icon { background: #d1fae5; color: var(--success); }
+        .expenses .stat-icon { background: #fee2e2; color: var(--danger); }
+        .profit .stat-icon { background: #dbeafe; color: var(--secondary); }
+        .stock .stat-icon { background: #fef3c7; color: var(--warning); }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+
+        .stat-change {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        /* Content Sections */
+        .section {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.4s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Buttons - Mobile Optimized */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+            touch-action: manipulation;
+            min-height: 44px; /* Minimum touch target size */
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: var(--white);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: var(--white);
+        }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+            font-size: 14px;
+        }
+
+        .form-control {
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px; /* Prevents zoom on iOS */
+            transition: all 0.3s;
+            width: 100%;
+            min-height: 44px; /* Touch target */
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Tables - Mobile Scrollable */
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 0 -15px;
+            padding: 0 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        /* Pump Interface */
+        .pump-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .pump-card {
+            background: linear-gradient(135deg, #f3f4f6 0%, #ffffff 100%);
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .pump-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .pump-number {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .pump-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        .meter-display {
+            background: #000;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 24px;
+            text-align: right;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            overflow-x: auto;
+        }
+
+        .fuel-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .fuel-type {
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            touch-action: manipulation;
+        }
+
+        /* Modals - Mobile Optimized */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 4000;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 20px 20px 0 0;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+            margin: 0;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 2px solid var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 10;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .close-btn:active {
+            background: #f3f4f6;
+        }
+
+        /* Accounting */
+        .accounting-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .account-card {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab {
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: 600;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        /* Mobile Specific Styles */
+        @media (max-width: 768px) {
+            body {
+                padding-top: 60px; /* Space for mobile header */
+            }
+
+            .mobile-header {
+                display: flex;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                width: 80%;
+                max-width: 300px;
+                box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .close-sidebar {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+                padding-bottom: 80px; /* Space for bottom action buttons */
+            }
+
+            .desktop-header {
+                display: none;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .stat-card {
+                padding: 20px;
+            }
+
+            .stat-value {
+                font-size: 28px;
+            }
+
+            .section {
+                padding: 20px 15px;
+                margin-bottom: 15px;
+                border-radius: 12px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .section-title {
+                font-size: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .pump-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .accounting-summary {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+
+            .btn {
+                width: 100%;
+                margin-bottom: 8px;
+            }
+
+            .modal {
+                align-items: flex-end;
+                padding: 0;
+            }
+
+            .modal-content {
+                border-radius: 20px 20px 0 0;
+                max-height: 85vh;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .modal {
+                align-items: center;
+                padding: 20px;
+            }
+
+            .modal-content {
+                border-radius: 16px;
+                max-width: 600px;
+                max-height: 90vh;
+                animation: fadeIn 0.3s;
+            }
+        }
+
+        @media print {
+            .mobile-header, .sidebar, .sidebar-overlay, .btn {
+                display: none !important;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 0;
+            }
+            
+            .section {
+                display: block !important;
+                box-shadow: none;
+                page-break-inside: avoid;
+            }
+        }
+
+        /* Utility */
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .mt-4 { margin-top: 20px; }
+        .mb-4 { margin-bottom: 20px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Alert Box */
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+            font-size: 14px;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border-left-color: var(--warning);
+            color: #92400e;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            border-left-color: var(--danger);
+            color: #991b1b;
+        }
+
+        /* FAB for Quick Actions on Mobile */
+        .fab {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            font-size: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 1000;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .fab {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <h1>⛽ Petro<span>Manager</span></h1>
+        <div style="width: 40px;"></div> <!-- Spacer for balance -->
+    </div>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <button class="close-sidebar" onclick="toggleSidebar()">✕</button>
+                <h1>⛽ Petro<span>Manager</span></h1>
+                <p style="font-size: 12px; opacity: 0.8; margin-top: 5px;">PKR Mobile Edition</p>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-item active" onclick="showSection('dashboard')">
+                    <span>📊</span> Dashboard
+                </div>
+                <div class="nav-item" onclick="showSection('pumps')">
+                    <span>⛽</span> Pumps
+                </div>
+                <div class="nav-item" onclick="showSection('inventory')">
+                    <span>🛢️</span> Inventory
+                </div>
+                <div class="nav-item" onclick="showSection('sales')">
+                    <span>💰</span> Sales
+                </div>
+                <div class="nav-item" onclick="showSection('accounting')">
+                    <span>📒</span> Accounting
+                </div>
+                <div class="nav-item" onclick="showSection('reports')">
+                    <span>📈</span> Reports
+                </div>
+                <div class="nav-item" onclick="showSection('customers')">
+                    <span>👥</span> Customers
+                </div>
+                <div class="nav-item" onclick="showSection('data')">
+                    <span>🗄️</span> Data
+                </div>
+                <div class="nav-item" onclick="showSection('settings')">
+                    <span>⚙️</span> Settings
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Desktop Header -->
+            <div class="desktop-header">
+                <div>
+                    <h2 id="page-title">Dashboard Overview</h2>
+                    <p style="color: #6b7280; margin-top: 5px;">Welcome back, Station Manager</p>
+                </div>
+                <div class="user-info">
+                    <div class="date-time">
+                        <div id="current-date" style="font-weight: 600;"></div>
+                        <div id="current-time" style="font-size: 14px;"></div>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('newTransModal')">
+                        <span>+</span> Quick Sale
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div id="dashboard" class="section active">
+                <div class="stats-grid">
+                    <div class="stat-card sales">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-title">Today's Sales</div>
+                                <div class="stat-value" id="today-sales">Rs. 0.00</div>
+                                <div class="stat-change positive">Ready for new data</div>
+                            </div>
+                            <div class="stat-icon">💵</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card expenses">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-title">Today's Expenses</div>
+                                <div class="stat-value" id="today-expenses">Rs. 0.00</div>
+                                <div class="stat-change">No expenses recorded</div>
+                            </div>
+                            <div class="stat-icon">💸</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card profit">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-title">Net Profit</div>
+                                <div class="stat-value" id="today-profit">Rs. 0.00</div>
+                                <div class="stat-change positive">Ready</div>
+                            </div>
+                            <div class="stat-icon">📈</div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card stock">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-title">Stock Value</div>
+                                <div class="stat-value" id="stock-value">Rs. 0.00</div>
+                                <div class="stat-change warning">Set initial stock</div>
+                            </div>
+                            <div class="stat-icon">🛢️</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr; gap: 20px;">
+                    <div class="section" style="display: block;">
+                        <h3 style="margin-bottom: 20px; color: var(--primary);">Recent Transactions</h3>
+                        <div class="table-container">
+                            <table id="recent-transactions">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Type</th>
+                                        <th>Amount</th>
+                                        <th>Payment</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="4" class="text-center" style="color: #6b7280; padding: 30px;">
+                                            No transactions recorded yet
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pump Management -->
+            <div id="pumps" class="section">
+                <div class="section-header">
+                    <h3 class="section-title">Pump Operations</h3>
+                    <button class="btn btn-primary" onclick="openModal('meterModal')">Record Meter</button>
+                </div>
+                
+                <div class="pump-grid" id="pump-container"></div>
+            </div>
+
+            <!-- Inventory Management -->
+            <div id="inventory" class="section">
+                <div class="section-header">
+                    <h3 class="section-title">Tank Inventory</h3>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="btn btn-success" onclick="openModal('deliveryModal')">Delivery</button>
+                        <button class="btn btn-secondary" onclick="openModal('initialStockModal')">Initial Stock</button>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning">
+                    <strong>Note:</strong> All tanks are empty. Use "Initial Stock" to add current inventory.
+                </div>
+
+                <div class="form-grid" id="tank-cards"></div>
+
+                <h3 style="margin: 30px 0 20px; color: var(--primary);">Stock Movements</h3>
+                <div class="table-container">
+                    <table id="inventory-log">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Tank</th>
+                                <th>Type</th>
+                                <th>Qty</th>
+                                <th>Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Sales & POS -->
+            <div id="sales" class="section">
+                <div class="section-header">
+                    <h3 class="section-title">Sales Transactions</h3>
+                    <button class="btn btn-primary" onclick="openModal('newTransModal')">+ New Sale</button>
+                </div>
+
+                <div class="form-grid mb-4">
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" class="form-control" id="sales-filter-date">
+                    </div>
+                    <div class="form-group">
+                        <label>Payment</label>
+                        <select class="form-control" id="sales-filter-payment">
+                            <option value="">All Methods</option>
+                            <option value="cash">Cash</option>
+                            <option value="card">Card</option>
+                            <option value="credit">Credit</option>
+                            <option value="easypaisa">Easypaisa</option>
+                            <option value="jazzcash">JazzCash</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="sales-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Date</th>
+                                <th>Fuel</th>
+                                <th>Qty</th>
+                                <th>Total</th>
+                                <th>Pay</th>
+                                <th>Act</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Accounting Section -->
+            <div id="accounting" class="section">
+                <div class="tabs">
+                    <div class="tab active" onclick="showTab('ledger')">Ledger</div>
+                    <div class="tab" onclick="showTab('expenses')">Expenses</div>
+                    <div class="tab" onclick="showTab('revenue')">Revenue</div>
+                    <div class="tab" onclick="showTab('tax')">Tax</div>
+                </div>
+
+                <div id="ledger" class="tab-content active">
+                    <div class="accounting-summary">
+                        <div class="account-card">
+                            <h4>Assets</h4>
+                            <div class="amount" id="total-assets">Rs. 0.00</div>
+                        </div>
+                        <div class="account-card" style="border-left-color: var(--danger);">
+                            <h4>Liabilities</h4>
+                            <div class="amount" id="total-liabilities">Rs. 0.00</div>
+                        </div>
+                        <div class="account-card" style="border-left-color: var(--success);">
+                            <h4>Equity</h4>
+                            <div class="amount" id="total-equity">Rs. 0.00</div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="ledger-table">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Account</th>
+                                    <th>Debit</th>
+                                    <th>Credit</th>
+                                    <th>Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="expenses" class="tab-content">
+                    <button class="btn btn-danger mb-4" onclick="openModal('expenseModal')">+ Expense</button>
+                    
+                    <div class="table-container">
+                        <table id="expenses-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="revenue" class="tab-content">
+                    <h3 style="margin-bottom: 20px;">Revenue Breakdown</h3>
+                    <div class="table-container">
+                        <table id="revenue-table">
+                            <thead>
+                                <tr>
+                                    <th>Source</th>
+                                    <th>This Month</th>
+                                    <th>YTD</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tax" class="tab-content">
+                    <div class="accounting-summary">
+                        <div class="account-card">
+                            <h4>Tax Collected</h4>
+                            <div class="amount" id="tax-collected">Rs. 0.00</div>
+                        </div>
+                        <div class="account-card" style="border-left-color: var(--danger);">
+                            <h4>Tax Payable</h4>
+                            <div class="amount" id="tax-payable">Rs. 0.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports -->
+            <div id="reports" class="section">
+                <div class="section-header">
+                    <h3 class="section-title">Reports</h3>
+                    <button class="btn btn-primary" onclick="window.print()">Print</button>
+                </div>
+
+                <div class="form-grid mb-4">
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select class="form-control" id="report-type">
+                            <option value="daily">Daily Summary</option>
+                            <option value="monthly">Monthly P&L</option>
+                            <option value="inventory">Inventory</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" class="form-control" id="report-start">
+                    </div>
+                    <div class="form-group">
+                        <label>End Date</label>
+                        <input type="date" class="form-control" id="report-end">
+                    </div>
+                </div>
+
+                <button class="btn btn-success" onclick="generateReport()" style="width: 100%; margin-bottom: 20px;">
+                    Generate Report
+                </button>
+
+                <div id="report-content"></div>
+            </div>
+
+            <!-- Customers -->
+            <div id="customers" class="section">
+                <div class="section-header">
+                    <h3 class="section-title">Customers</h3>
+                    <button class="btn btn-primary" onclick="openModal('customerModal')">+ Add</button>
+                </div>
+
+                <div class="table-container">
+                    <table id="customers-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Balance</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Data Management -->
+            <div id="data" class="section">
+                <h3 class="section-title">Data Management</h3>
+
+                <div class="alert alert-danger">
+                    <strong>Warning:</strong> These actions delete data permanently.
+                </div>
+
+                <div style="display: grid; gap: 15px; margin-top: 20px;">
+                    <button class="btn btn-danger" onclick="resetAllData()" style="padding: 15px;">
+                        Clear All Data & Start Fresh
+                    </button>
+                    <button class="btn btn-warning" onclick="resetSalesOnly()" style="padding: 15px;">
+                        Clear Sales Only
+                    </button>
+                    <button class="btn btn-primary" onclick="exportData()" style="padding: 15px;">
+                        Export Backup
+                    </button>
+                    <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(this)">
+                    <button class="btn btn-success" onclick="document.getElementById('importFile').click()" style="padding: 15px;">
+                        Import Backup
+                    </button>
+                </div>
+            </div>
+
+            <!-- Settings -->
+            <div id="settings" class="section">
+                <h3 class="section-title">Settings</h3>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Station Name</label>
+                        <input type="text" class="form-control" id="setting-name" value="Your Petro Station">
+                    </div>
+                    <div class="form-group">
+                        <label>Tax Rate (%)</label>
+                        <input type="number" class="form-control" id="setting-tax" value="18" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Currency</label>
+                        <select class="form-control" disabled>
+                            <option>PKR (Rs.)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h3 style="margin: 30px 0 20px; color: var(--primary);">Fuel Prices (Rs/L)</h3>
+                <div class="form-grid" id="pricing-settings"></div>
+
+                <button class="btn btn-primary mt-4" onclick="saveSettings()" style="width: 100%;">
+                    Save Settings
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Floating Action Button for Mobile -->
+    <button class="fab" onclick="openModal('newTransModal')">+</button>
+
+    <!-- New Transaction Modal -->
+    <div id="newTransModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Sale (Rs.)</h3>
+                <button class="close-btn" onclick="closeModal('newTransModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="saleForm" onsubmit="processSale(event)">
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Fuel Type *</label>
+                        <select class="form-control" id="sale-fuel" required onchange="updateSalePrice()">
+                            <option value="petrol">Petrol</option>
+                            <option value="diesel">Diesel</option>
+                            <option value="premium">Premium</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Price/L (Rs.) *</label>
+                        <input type="number" class="form-control" id="sale-price" step="0.01" required readonly>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Quantity (Liters) *</label>
+                        <input type="number" class="form-control" id="sale-qty" step="0.01" required oninput="calculateSaleTotal()">
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Total (Rs.)</label>
+                        <input type="text" class="form-control" id="sale-total" readonly style="font-weight: bold; color: var(--primary); font-size: 18px;">
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Payment *</label>
+                        <select class="form-control" id="sale-payment" required>
+                            <option value="cash">Cash</option>
+                            <option value="card">Card</option>
+                            <option value="credit">Credit</option>
+                            <option value="easypaisa">Easypaisa</option>
+                            <option value="jazzcash">JazzCash</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label>Pump #</label>
+                        <select class="form-control" id="sale-pump">
+                            <option value="1">Pump 01</option>
+                            <option value="2">Pump 02</option>
+                            <option value="3">Pump 03</option>
+                            <option value="4">Pump 04</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success" style="width: 100%; padding: 15px; font-size: 16px;">
+                        Complete Sale
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Initial Stock Modal -->
+    <div id="initialStockModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Set Initial Stock</h3>
+                <button class="close-btn" onclick="closeModal('initialStockModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="setInitialStock(event)">
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Petrol (Liters)</label>
+                        <input type="number" class="form-control" id="initial-petrol" step="0.1" value="0" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Diesel (Liters)</label>
+                        <input type="number" class="form-control" id="initial-diesel" step="0.1" value="0" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label>Premium (Liters)</label>
+                        <input type="number" class="form-control" id="initial-premium" step="0.1" value="0" required>
+                    </div>
+                    <button type="submit" class="btn btn-success" style="width: 100%;">
+                        Save Initial Stock
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expense Modal -->
+    <div id="expenseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Expense</h3>
+                <button class="close-btn" onclick="closeModal('expenseModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="addExpense(event)">
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Category *</label>
+                        <select class="form-control" id="expense-cat" required>
+                            <option value="utilities">Utilities</option>
+                            <option value="salaries">Salaries</option>
+                            <option value="maintenance">Maintenance</option>
+                            <option value="rent">Rent</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Amount (Rs.) *</label>
+                        <input type="number" class="form-control" id="expense-amt" step="0.01" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Date *</label>
+                        <input type="date" class="form-control" id="expense-date" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label>Description</label>
+                        <textarea class="form-control" id="expense-desc" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-danger" style="width: 100%;">
+                        Record Expense
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delivery Modal -->
+    <div id="deliveryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Fuel Delivery</h3>
+                <button class="close-btn" onclick="closeModal('deliveryModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="recordDelivery(event)">
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Tank *</label>
+                        <select class="form-control" id="delivery-tank" required></select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Quantity (L) *</label>
+                        <input type="number" class="form-control" id="delivery-qty" step="0.1" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label>Cost Price (Rs./L) *</label>
+                        <input type="number" class="form-control" id="delivery-cost" step="0.01" required>
+                    </div>
+                    <button type="submit" class="btn btn-success" style="width: 100%;">
+                        Record Delivery
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Modal -->
+    <div id="customerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Customer</h3>
+                <button class="close-btn" onclick="closeModal('customerModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="addCustomer(event)">
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Name *</label>
+                        <input type="text" class="form-control" id="cust-name" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 15px;">
+                        <label>Phone</label>
+                        <input type="tel" class="form-control" id="cust-phone" placeholder="03XX-XXXXXXX">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label>Credit Limit (Rs.)</label>
+                        <input type="number" class="form-control" id="cust-limit" value="0">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        Add Customer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let db = {
+            sales: [],
+            expenses: [],
+            inventory: {
+                petrol: { current: 0, capacity: 10000, price: 260.00, cost: 240.00 },
+                diesel: { current: 0, capacity: 12000, price: 280.00, cost: 260.00 },
+                premium: { current: 0, capacity: 8000, price: 290.00, cost: 270.00 }
+            },
+            customers: [],
+            pumps: [
+                { id: 1, status: 'idle', currentMeter: 0, fuel: 'petrol' },
+                { id: 2, status: 'idle', currentMeter: 0, fuel: 'diesel' },
+                { id: 3, status: 'idle', currentMeter: 0, fuel: 'petrol' },
+                { id: 4, status: 'idle', currentMeter: 0, fuel: 'premium' }
+            ],
+            settings: {
+                name: 'Your Petro Station',
+                taxRate: 18,
+                currency: 'PKR',
+                fuelPrices: { petrol: 260.00, diesel: 280.00, premium: 290.00 }
+            }
+        };
+
+        // Load data
+        function loadData() {
+            const saved = localStorage.getItem('petro_data');
+            if (saved) db = JSON.parse(saved);
+        }
+
+        function saveData() {
+            localStorage.setItem('petro_data', JSON.stringify(db));
+        }
+
+        function formatMoney(amount) {
+            return 'Rs. ' + parseFloat(amount).toFixed(2);
+        }
+
+        function generateId() {
+            return Date.now().toString(36);
+        }
+
+        function getTodayDate() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        // Mobile Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        }
+
+        // Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+            
+            const titles = {
+                'dashboard': 'Dashboard',
+                'pumps': 'Pump Management',
+                'inventory': 'Inventory',
+                'sales': 'Sales',
+                'accounting': 'Accounting',
+                'reports': 'Reports',
+                'customers': 'Customers',
+                'data': 'Data Management',
+                'settings': 'Settings'
+            };
+            
+            document.getElementById('page-title').textContent = titles[sectionId];
+            
+            // Close sidebar on mobile after selection
+            if (window.innerWidth <= 768) {
+                toggleSidebar();
+            }
+            
+            if (sectionId === 'dashboard') updateDashboard();
+            if (sectionId === 'inventory') renderInventory();
+            if (sectionId === 'sales') renderSales();
+            if (sectionId === 'accounting') updateAccounting();
+            if (sectionId === 'pumps') renderPumps();
+            if (sectionId === 'customers') renderCustomers();
+            if (sectionId === 'settings') renderSettings();
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // Modal Functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+            
+            if (modalId === 'newTransModal') {
+                updateSalePrice();
+                document.getElementById('expense-date').value = getTodayDate();
+            }
+            if (modalId === 'deliveryModal') {
+                const tankSelect = document.getElementById('delivery-tank');
+                tankSelect.innerHTML = Object.keys(db.inventory).map(fuel => 
+                    `<option value="${fuel}">${fuel} (${db.inventory[fuel].current}L)</option>`
+                ).join('');
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = ''; // Restore scrolling
+        }
+
+        // Data Management
+        function resetAllData() {
+            if (confirm('Delete ALL data? This cannot be undone!')) {
+                if (prompt('Type DELETE to confirm:') === 'DELETE') {
+                    db.sales = [];
+                    db.expenses = [];
+                    db.customers = [];
+                    db.inventory.petrol.current = 0;
+                    db.inventory.diesel.current = 0;
+                    db.inventory.premium.current = 0;
+                    db.pumps.forEach(p => p.currentMeter = 0);
+                    saveData();
+                    updateDashboard();
+                    alert('All data cleared!');
+                    showSection('dashboard');
+                }
+            }
+        }
+
+        function resetSalesOnly() {
+            if (confirm('Clear all sales and expenses?')) {
+                db.sales = [];
+                db.expenses = [];
+                saveData();
+                updateDashboard();
+                alert('Sales data cleared!');
+            }
+        }
+
+        function exportData() {
+            const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `petro_backup_${getTodayDate()}.json`;
+            a.click();
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    db = JSON.parse(e.target.result);
+                    saveData();
+                    updateDashboard();
+                    alert('Data imported successfully!');
+                } catch (error) {
+                    alert('Error reading file!');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function setInitialStock(e) {
+            e.preventDefault();
+            db.inventory.petrol.current = parseFloat(document.getElementById('initial-petrol').value);
+            db.inventory.diesel.current = parseFloat(document.getElementById('initial-diesel').value);
+            db.inventory.premium.current = parseFloat(document.getElementById('initial-premium').value);
+            saveData();
+            closeModal('initialStockModal');
+            renderInventory();
+            updateDashboard();
+            alert('Initial stock set!');
+        }
+
+        // Sales
+        function updateSalePrice() {
+            const fuel = document.getElementById('sale-fuel').value;
+            document.getElementById('sale-price').value = db.settings.fuelPrices[fuel];
+            calculateSaleTotal();
+        }
+
+        function calculateSaleTotal() {
+            const price = parseFloat(document.getElementById('sale-price').value) || 0;
+            const qty = parseFloat(document.getElementById('sale-qty').value) || 0;
+            document.getElementById('sale-total').value = formatMoney(price * qty);
+        }
+
+        function processSale(e) {
+            e.preventDefault();
+            
+            const fuel = document.getElementById('sale-fuel').value;
+            const qty = parseFloat(document.getElementById('sale-qty').value);
+            const price = parseFloat(document.getElementById('sale-price').value);
+            const total = price * qty;
+            
+            if (db.inventory[fuel].current < qty) {
+                alert('Not enough fuel! Available: ' + db.inventory[fuel].current + 'L');
+                return;
+            }
+            
+            const sale = {
+                id: generateId(),
+                date: new Date().toISOString(),
+                fuel: fuel,
+                quantity: qty,
+                price: price,
+                total: total,
+                payment: document.getElementById('sale-payment').value,
+                pump: document.getElementById('sale-pump').value,
+                tax: total * (db.settings.taxRate / 100)
+            };
+            
+            db.sales.push(sale);
+            db.inventory[fuel].current -= qty;
+            
+            const pump = db.pumps.find(p => p.id == sale.pump);
+            if (pump) pump.currentMeter += qty;
+            
+            saveData();
+            closeModal('newTransModal');
+            document.getElementById('saleForm').reset();
+            updateDashboard();
+            alert('Sale completed: ' + formatMoney(total));
+        }
+
+        // Expenses
+        function addExpense(e) {
+            e.preventDefault();
+            const expense = {
+                id: generateId(),
+                date: document.getElementById('expense-date').value,
+                category: document.getElementById('expense-cat').value,
+                amount: parseFloat(document.getElementById('expense-amt').value),
+                description: document.getElementById('expense-desc').value
+            };
+            db.expenses.push(expense);
+            saveData();
+            closeModal('expenseModal');
+            updateAccounting();
+            alert('Expense recorded!');
+        }
+
+        // Inventory
+        function recordDelivery(e) {
+            e.preventDefault();
+            const tank = document.getElementById('delivery-tank').value;
+            const qty = parseFloat(document.getElementById('delivery-qty').value);
+            
+            if (db.inventory[tank].current + qty > db.inventory[tank].capacity) {
+                alert('Exceeds tank capacity!');
+                return;
+            }
+            
+            db.inventory[tank].current += qty;
+            if (!db.inventory[tank].logs) db.inventory[tank].logs = [];
+            db.inventory[tank].logs.push({
+                date: new Date().toISOString(),
+                type: 'delivery',
+                quantity: qty,
+                balance: db.inventory[tank].current
+            });
+            
+            saveData();
+            closeModal('deliveryModal');
+            renderInventory();
+            updateDashboard();
+            alert('Delivery recorded!');
+        }
+
+        function renderInventory() {
+            const container = document.getElementById('tank-cards');
+            container.innerHTML = '';
+            
+            Object.entries(db.inventory).forEach(([fuel, data]) => {
+                const pct = (data.current / data.capacity) * 100;
+                let color = 'var(--success)';
+                if (pct === 0) color = '#ef4444';
+                else if (pct < 20) color = 'var(--danger)';
+                else if (pct < 40) color = 'var(--warning)';
+                
+                const div = document.createElement('div');
+                div.className = 'form-group';
+                div.innerHTML = `
+                    <div style="background: #f9fafb; padding: 15px; border-radius: 12px; border-left: 4px solid ${color}">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <h4 style="text-transform: uppercase;">${fuel}</h4>
+                            <span style="font-size: 12px; background: ${color}; color: white; padding: 2px 8px; border-radius: 10px;">
+                                ${pct.toFixed(0)}%
+                            </span>
+                        </div>
+                        <div style="background: #e5e7eb; height: 15px; border-radius: 10px; margin-bottom: 10px; overflow: hidden;">
+                            <div style="background: ${color}; width: ${pct}%; height: 100%;"></div>
+                        </div>
+                        <div style="font-size: 13px; color: #666;">
+                            ${data.current.toLocaleString()} L / ${data.capacity.toLocaleString()} L<br>
+                            Price: ${formatMoney(data.price)}/L | Cost: ${formatMoney(data.cost)}/L
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function renderPumps() {
+            const container = document.getElementById('pump-container');
+            container.innerHTML = '';
+            
+            db.pumps.forEach(pump => {
+                const div = document.createElement('div');
+                div.className = 'pump-card';
+                div.innerHTML = `
+                    <div class="pump-header">
+                        <div class="pump-number">Pump 0${pump.id}</div>
+                        <div class="pump-status"></div>
+                    </div>
+                    <div class="meter-display">${pump.currentMeter.toLocaleString()}</div>
+                    <div class="fuel-selector">
+                        <div class="fuel-type ${pump.fuel === 'petrol' ? 'active' : ''}" onclick="selectPumpFuel(${pump.id}, 'petrol')">Petrol</div>
+                        <div class="fuel-type ${pump.fuel === 'diesel' ? 'active' : ''}" onclick="selectPumpFuel(${pump.id}, 'diesel')">Diesel</div>
+                        <div class="fuel-type ${pump.fuel === 'premium' ? 'active' : ''}" onclick="selectPumpFuel(${pump.id}, 'premium')">Premium</div>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="openModal('newTransModal'); document.getElementById('sale-pump').value='${pump.id}';">
+                        Start Sale
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function selectPumpFuel(pumpId, fuel) {
+            const pump = db.pumps.find(p => p.id === pumpId);
+            if (pump) {
+                pump.fuel = fuel;
+                renderPumps();
+                saveData();
+            }
+        }
+
+        // Accounting
+        function updateAccounting() {
+            const today = getTodayDate();
+            const todaySales = db.sales.filter(s => s.date.startsWith(today));
+            const todayExp = db.expenses.filter(e => e.date === today);
+            
+            const sales = todaySales.reduce((a, b) => a + b.total, 0);
+            const exp = todayExp.reduce((a, b) => a + b.amount, 0);
+            
+            document.getElementById('today-sales').textContent = formatMoney(sales);
+            document.getElementById('today-expenses').textContent = formatMoney(exp);
+            document.getElementById('today-profit').textContent = formatMoney(sales - exp);
+            
+            let stock = 0;
+            Object.values(db.inventory).forEach(t => stock += (t.current * t.cost));
+            document.getElementById('stock-value').textContent = formatMoney(stock);
+            
+            const cash = db.sales.filter(s => s.payment === 'cash').reduce((a, b) => a + b.total, 0);
+            const tax = db.sales.reduce((a, b) => a + b.tax, 0);
+            
+            document.getElementById('total-assets').textContent = formatMoney(cash + stock);
+            document.getElementById('total-liabilities').textContent = formatMoney(tax);
+            document.getElementById('total-equity').textContent = formatMoney((cash + stock) - tax);
+            document.getElementById('tax-collected').textContent = formatMoney(tax);
+            document.getElementById('tax-payable').textContent = formatMoney(tax);
+            
+            // Ledger
+            const tbody = document.querySelector('#ledger-table tbody');
+            if (db.sales.length === 0 && db.expenses.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center" style="padding: 20px; color: #999;">No entries</td></tr>';
+            } else {
+                tbody.innerHTML = `
+                    <tr>
+                        <td>1001</td><td>Cash</td>
+                        <td>${formatMoney(cash)}</td><td>-</td><td>${formatMoney(cash)}</td>
+                    </tr>
+                    <tr>
+                        <td>1200</td><td>Inventory</td>
+                        <td>${formatMoney(stock)}</td><td>-</td><td>${formatMoney(stock)}</td>
+                    </tr>
+                    <tr>
+                        <td>2001</td><td>Tax Payable</td>
+                        <td>-</td><td>${formatMoney(tax)}</td><td>${formatMoney(tax)}</td>
+                    </tr>
+                `;
+            }
+            
+            // Expenses
+            const expTbody = document.querySelector('#expenses-table tbody');
+            if (db.expenses.length === 0) {
+                expTbody.innerHTML = '<tr><td colspan="3" class="text-center" style="padding: 20px; color: #999;">No expenses</td></tr>';
+            } else {
+                expTbody.innerHTML = db.expenses.slice(-10).reverse().map(e => `
+                    <tr>
+                        <td>${e.date}</td>
+                        <td>${e.category}</td>
+                        <td style="color: var(--danger); font-weight: bold;">${formatMoney(e.amount)}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Sales rendering
+        function renderSales() {
+            const tbody = document.querySelector('#sales-table tbody');
+            if (db.sales.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center" style="padding: 20px; color: #999;">No sales yet</td></tr>';
+            } else {
+                tbody.innerHTML = db.sales.slice(-20).reverse().map(s => `
+                    <tr>
+                        <td>#${s.id.substr(-4)}</td>
+                        <td>${new Date(s.date).toLocaleDateString()}</td>
+                        <td>${s.fuel}</td>
+                        <td>${s.quantity}L</td>
+                        <td>${formatMoney(s.total)}</td>
+                        <td>${s.payment}</td>
+                        <td><button class="btn btn-primary" style="padding: 5px 10px; font-size: 12px;" onclick="printReceipt('${s.id}')">Print</button></td>
+                    </tr>
+                `).join('');
+            }
+            
+            // Recent transactions
+            const recent = document.querySelector('#recent-transactions tbody');
+            if (db.sales.length === 0) {
+                recent.innerHTML = '<tr><td colspan="4" class="text-center" style="padding: 20px; color: #999;">No transactions</td></tr>';
+            } else {
+                recent.innerHTML = db.sales.slice(-5).reverse().map(s => `
+                    <tr>
+                        <td>${new Date(s.date).toLocaleTimeString()}</td>
+                        <td>${s.fuel}</td>
+                        <td>${formatMoney(s.total)}</td>
+                        <td>${s.payment}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        function printReceipt(saleId) {
+            const sale = db.sales.find(s => s.id === saleId);
+            if (!sale) return;
+            
+            const w = window.open('', '_blank');
+            w.document.write(`
+                <html>
+                <body style="font-family: monospace; width: 280px; margin: 0 auto; padding: 20px;">
+                    <div style="text-align: center; font-weight: bold; font-size: 18px; margin-bottom: 5px;">
+                        ${db.settings.name}
+                    </div>
+                    <div style="text-align: center; font-size: 12px; margin-bottom: 15px;">
+                        ${new Date(sale.date).toLocaleString()}<br>
+                        Receipt: ${sale.id.substr(-6).toUpperCase()}
+                    </div>
+                    <hr style="border-top: 1px dashed #000;">
+                    <p>Pump: ${sale.pump}<br>Fuel: ${sale.fuel}<br>Price: ${formatMoney(sale.price)}/L</p>
+                    <hr style="border-top: 1px dashed #000;">
+                    <p style="font-size: 20px; text-align: center; font-weight: bold;">
+                        Total: ${formatMoney(sale.total)}
+                    </p>
+                    <p>Payment: ${sale.payment}</p>
+                    <hr style="border-top: 1px dashed #000;">
+                    <p style="text-align: center; font-size: 12px;">Thank you!</p>
+                </body>
+                </html>
+            `);
+            w.print();
+        }
+
+        // Customers
+        function addCustomer(e) {
+            e.preventDefault();
+            const cust = {
+                id: generateId(),
+                name: document.getElementById('cust-name').value,
+                phone: document.getElementById('cust-phone').value,
+                creditLimit: parseFloat(document.getElementById('cust-limit').value),
+                balance: 0,
+                status: 'active'
+            };
+            db.customers.push(cust);
+            saveData();
+            closeModal('customerModal');
+            renderCustomers();
+            alert('Customer added!');
+        }
+
+        function renderCustomers() {
+            const tbody = document.querySelector('#customers-table tbody');
+            if (db.customers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center" style="padding: 20px; color: #999;">No customers</td></tr>';
+            } else {
+                tbody.innerHTML = db.customers.map(c => `
+                    <tr>
+                        <td>${c.name}</td>
+                        <td>${c.phone || '-'}</td>
+                        <td>${formatMoney(c.balance)}</td>
+                        <td><button class="btn btn-primary" style="padding: 5px 10px; font-size: 12px;">Edit</button></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // Settings
+        function renderSettings() {
+            const container = document.getElementById('pricing-settings');
+            container.innerHTML = Object.entries(db.settings.fuelPrices).map(([f, p]) => `
+                <div class="form-group">
+                    <label>${f.charAt(0).toUpperCase() + f.slice(1)} (Rs./L)</label>
+                    <input type="number" class="form-control price-input" data-fuel="${f}" value="${p}" step="0.01">
+                </div>
+            `).join('');
+            
+            document.getElementById('setting-name').value = db.settings.name;
+            document.getElementById('setting-tax').value = db.settings.taxRate;
+        }
+
+        function saveSettings() {
+            db.settings.name = document.getElementById('setting-name').value;
+            db.settings.taxRate = parseFloat(document.getElementById('setting-tax').value);
+            document.querySelectorAll('.price-input').forEach(i => {
+                db.settings.fuelPrices[i.dataset.fuel] = parseFloat(i.value);
+                db.inventory[i.dataset.fuel].price = parseFloat(i.value);
+            });
+            saveData();
+            alert('Settings saved!');
+        }
+
+        // Reports
+        function generateReport() {
+            const type = document.getElementById('report-type').value;
+            const container = document.getElementById('report-content');
+            
+            if (type === 'daily') {
+                const today = getTodayDate();
+                const sales = db.sales.filter(s => s.date.startsWith(today));
+                const total = sales.reduce((a, b) => a + b.total, 0);
+                
+                container.innerHTML = `
+                    <h3>Daily Report: ${today}</h3>
+                    <div style="background: #f9fafb; padding: 20px; border-radius: 12px; margin-top: 15px;">
+                        <h2 style="color: var(--primary); margin-bottom: 10px;">${formatMoney(total)}</h2>
+                        <p>Total Sales: ${sales.length} transactions</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Clock
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-date').textContent = now.toLocaleDateString('en-PK');
+            document.getElementById('current-time').textContent = now.toLocaleTimeString('en-PK');
+        }
+
+        // Init
+        window.onload = function() {
+            loadData();
+            updateTime();
+            setInterval(updateTime, 1000);
+            updateDashboard();
+            
+            document.getElementById('sales-filter-date').value = getTodayDate();
+            document.getElementById('report-start').value = getTodayDate();
+            document.getElementById('report-end').value = getTodayDate();
+            
+            // Close modal on outside click
+            document.querySelectorAll('.modal').forEach(m => {
+                m.addEventListener('click', function(e) {
+                    if (e.target === this) closeModal(this.id);
+                });
+            });
+        };
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                document.querySelector('.sidebar').classList.remove('active');
+                document.querySelector('.sidebar-overlay').classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
